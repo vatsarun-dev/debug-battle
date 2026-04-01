@@ -59,6 +59,7 @@ const HabitForm = () => {
           <input
             type="number"
             min="1"
+            placeholder="30"
             {...register("goalValue", {
               required: "Goal value is required",
               min: { value: 1, message: "Goal must be at least 1" },
