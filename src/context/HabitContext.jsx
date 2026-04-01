@@ -1,17 +1,24 @@
 import { createContext, useContext, useState } from "react";
 
-const HabitContext = createContext();
+const HabitContext = createContext(null);
 
-const getToday = () => new Date().toISOString().split("T")[1];
+const getToday = () => new Date().toISOString().split("T")[0];
 
 export const HabitProvider = ({ children }) => {
-  const [habits, setHabits] = useState();
+  const [habits, setHabits] = useState([]);
   const [showAll, setShowAll] = useState(false);
 
   const addHabit = (habit) => {
     const newHabit = {
-      id: Date.now,
-      completedDates: null,
+      id: habit.id ?? Date.now(),
+      name: habit.name?.trim() ?? "",
+      goalValue: Number(habit.goalValue) || 1,
+      unit: habit.unit || "Minutes",
+      startDate: habit.startDate || getToday(),
+      category: habit.category?.trim() || "General",
+      motivation: habit.motivation?.trim() || "",
+      priority: habit.priority || "Medium",
+      completedDates: [],
       ...habit,
     };
 
@@ -22,45 +29,60 @@ export const HabitProvider = ({ children }) => {
     const today = getToday();
 
     setHabits((prev) =>
-      prev.map((h) => {
-        if (h.id != id) return;
+      prev.map((habit) => {
+        if (habit.id !== id) return habit;
 
-        const alreadyDone = h.completedDates.includes(today);
+        const completedDates = Array.isArray(habit.completedDates)
+          ? habit.completedDates
+          : [];
+        const alreadyDone = completedDates.includes(today);
 
         return {
-          ...h,
+          ...habit,
           completedDates: alreadyDone
-            ? h.completedDates.filter((d) => d === today)
-            : h.completedDates.push(today),
+            ? completedDates.filter((date) => date !== today)
+            : [...completedDates, today],
         };
       }),
     );
   };
 
-  const getStreak = (completedDates) => {
+  const getStreak = (completedDates = []) => {
+    const normalizedDates = new Set(completedDates);
     let streak = 0;
-    let currentDate = new Date();
+    const currentDate = new Date();
 
     while (true) {
       const dateStr = currentDate.toISOString().split("T")[0];
 
-      if (completedDates.includes(dateStr)) {
-        streak++;
-        currentDate.setDate(currentDate.getDate() + 1);
-      } else {
+      if (!normalizedDates.has(dateStr)) {
         break;
       }
+
+      streak += 1;
+      currentDate.setDate(currentDate.getDate() - 1);
     }
 
     return streak;
   };
 
   const updateHabit = (id, data) => {
-    setHabits((prev) => prev.map((h) => (h.id == id ? data : h)));
+    setHabits((prev) =>
+      prev.map((habit) =>
+        habit.id === id
+          ? {
+              ...habit,
+              ...data,
+              id: habit.id,
+              completedDates: data.completedDates ?? habit.completedDates,
+            }
+          : habit,
+      ),
+    );
   };
 
   const deleteHabit = (id) => {
-    setHabits((prev) => prev.filter((h) => h.id == id));
+    setHabits((prev) => prev.filter((habit) => habit.id !== id));
   };
 
   return (
@@ -81,4 +103,5 @@ export const HabitProvider = ({ children }) => {
   );
 };
 
-export const useHabit = () => useContext();
+// eslint-disable-next-line react-refresh/only-export-components
+export const useHabit = () => useContext(HabitContext);
