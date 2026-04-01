@@ -13,12 +13,15 @@ export const HabitProvider = ({ children }) => {
       id: habit.id ?? Date.now(),
       name: habit.name?.trim() ?? "",
       goalValue: Number(habit.goalValue) || 1,
-      unit: habit.unit || "Minutes",
+      unit: habit.unit || "mins",
       startDate: habit.startDate || getToday(),
       category: habit.category?.trim() || "General",
       motivation: habit.motivation?.trim() || "",
       priority: habit.priority || "Medium",
       completedDates: [],
+      createdAt: new Date().toISOString(),
+      completed: false,
+      currentProgress: 0,
       ...habit,
     };
 

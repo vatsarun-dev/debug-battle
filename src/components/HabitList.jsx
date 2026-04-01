@@ -3,112 +3,104 @@ import HabitItem from "./HabitItem";
 
 const HabitList = () => {
   const { habits, showAll, setShowAll } = useHabit();
-
   const today = new Date().toISOString().split("T")[0];
   const completedToday = habits.filter((habit) =>
-    habit.completedDates.includes(today),
+    habit.completedDates?.includes(today),
   ).length;
-
   const progressPercent =
     habits.length > 0 ? Math.round((completedToday / habits.length) * 100) : 0;
 
-  const categoryCounts = habits.reduce((acc, habit) => {
-    const category = habit.category || "General";
-    acc[category] = (acc[category] || 0) + 1;
-    return acc;
-  }, {});
+  const categories =
+    habits.length > 0
+      ? habits.reduce((acc, habit) => {
+          acc[habit.category] = (acc[habit.category] || 0) + 1;
+          return acc;
+        }, {})
+      : null;
 
-  const mainFocus =
-    Object.keys(categoryCounts).length > 0
-      ? Object.keys(categoryCounts).reduce((a, b) =>
-          categoryCounts[a] >= categoryCounts[b] ? a : b,
-        )
-      : "None";
+  const topCategory = categories
+    ? Object.keys(categories).reduce((a, b) =>
+        categories[a] > categories[b] ? a : b,
+      )
+    : "None";
 
   if (habits.length === 0) {
     return (
-      <div className="flex h-full min-h-[560px] items-center justify-center">
-        <div className="w-full max-w-[560px] rounded-2xl border border-slate-200 bg-slate-50 px-8 py-12 text-center">
-          <h3 className="text-2xl font-semibold text-slate-800">No habits yet</h3>
-          <p className="mt-3 text-lg text-slate-500">
-            Start your journey by adding a new habit above.
-          </p>
-        </div>
+      <div className="max-w-md mx-auto mt-12 p-8 rounded-lg border border-slate-200 bg-slate-50 text-center">
+        <h3 className="text-lg font-semibold text-slate-700">No habits yet</h3>
+        <p className="text-slate-500 mt-1 text-sm">
+          Start your journey by adding a new habit above.
+        </p>
       </div>
     );
   }
 
   const visibleHabits = showAll ? habits : habits.slice(0, 3);
-  const mediumCount = habits.filter(
-    (habit) => (habit.priority || "Medium") === "High",
-  ).length;
 
   return (
-    <div className="mx-auto mt-2 max-w-[760px] space-y-8">
-      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-[0_4px_14px_rgba(15,23,42,0.06)]">
-        <div className="flex items-start justify-between gap-4">
+    <div className="max-w-md mx-auto mt-6 px-4 pb-20">
+      <div className="bg-white border border-slate-200 rounded-xl p-5 mb-6 shadow-sm">
+        <div className="flex justify-between items-end mb-4">
           <div>
-            <p className="text-sm font-medium uppercase tracking-wide text-slate-400">
+            <span className="text-xs font-semibold text-slate-400 uppercase tracking-wide">
               Daily Progress
-            </p>
-            <h3 className="mt-1 text-[20px] font-semibold text-slate-800">
-              Keep going
-            </h3>
+            </span>
+            <h2 className="text-xl font-bold text-slate-800">
+              {progressPercent === 100 ? "All caught up!" : "Keep going"}
+            </h2>
           </div>
-          <p className="pt-6 text-[20px] font-medium text-slate-800">
-            {completedToday} / {habits.length}
-          </p>
+          <div className="text-right">
+            <span className="text-sm font-medium text-slate-600">
+              {completedToday} / {habits.length}
+            </span>
+          </div>
         </div>
 
-        <div className="mt-6 h-3 overflow-hidden rounded-full bg-slate-100">
+        <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
           <div
-            className="h-full rounded-full bg-indigo-600 transition-all"
+            className="bg-indigo-600 h-full transition-all duration-500"
             style={{ width: `${progressPercent}%` }}
           />
         </div>
 
-        <div className="mt-6 grid grid-cols-2 gap-6 border-t border-slate-200 pt-6">
+        <div className="grid grid-cols-2 gap-4 mt-5 pt-4 border-t border-slate-100">
           <div>
-            <p className="text-sm font-medium uppercase tracking-wide text-slate-400">
+            <p className="text-[11px] text-slate-400 font-bold uppercase">
               Focus
             </p>
-            <p className="mt-1 text-[20px] font-semibold text-slate-800">
-              {mainFocus}
-            </p>
+            <p className="text-sm font-semibold text-slate-700">{topCategory}</p>
           </div>
-
           <div>
-            <p className="text-sm font-medium uppercase tracking-wide text-slate-400">
+            <p className="text-[11px] text-slate-400 font-bold uppercase">
               Priority
             </p>
-            <p className="mt-1 text-[20px] font-semibold text-slate-800">
-              {mediumCount} High Tasks
+            <p className="text-sm font-semibold text-slate-700">
+              {habits.filter((habit) => habit.priority === "High").length} High
+              Tasks
             </p>
           </div>
         </div>
       </div>
 
-      <div>
-        <h3 className="mb-4 text-lg font-medium uppercase tracking-wide text-slate-500">
+      <div className="flex items-center justify-between mb-3">
+        <h3 className="text-xs font-bold uppercase text-slate-500">
           Your Routine
         </h3>
-
-        <div className="space-y-4">
-          {visibleHabits.map((habit) => (
-            <HabitItem key={habit.id} habit={habit} />
-          ))}
-        </div>
+        {habits.length > 3 && (
+          <button
+            onClick={() => setShowAll(!showAll)}
+            className="text-xs font-semibold text-indigo-600 hover:underline"
+          >
+            {showAll ? "Show less" : `View all (${habits.length})`}
+          </button>
+        )}
       </div>
 
-      {habits.length > 3 && (
-        <button
-          type="button"
-          onClick={() => setShowAll((prev) => !prev)}
-          className="text-sm font-semibold text-indigo-600 transition hover:text-indigo-700"
-        >
-          {showAll ? "Show Less" : "Show All"}
-        </button>
-      )}
+      <div className="space-y-3">
+        {visibleHabits.map((habit) => (
+          <HabitItem key={habit.id} habit={habit} />
+        ))}
+      </div>
     </div>
   );
 };

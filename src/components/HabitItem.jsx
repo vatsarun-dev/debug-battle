@@ -4,260 +4,174 @@ import { useHabit } from "../context/HabitContext";
 const HabitItem = ({ habit }) => {
   const { toggleHabit, deleteHabit, updateHabit, getStreak } = useHabit();
   const today = new Date().toISOString().split("T")[0];
+  const isDoneToday = habit.completedDates?.includes(today);
 
   const [editing, setEditing] = useState(false);
   const [editData, setEditData] = useState({
     name: habit.name,
-    goalValue: habit.goalValue,
-    unit: habit.unit || "Minutes",
-    startDate: habit.startDate || today,
-    category: habit.category || "General",
-    motivation: habit.motivation || "",
-    priority: habit.priority || "Medium",
+    priority: habit.priority,
+    category: habit.category,
   });
 
-  const isDoneToday = habit.completedDates.includes(today);
-  const streak = getStreak(habit.completedDates);
-
-  const priorityTone = {
-    Low: "bg-sky-50 text-sky-600",
-    Medium: "bg-amber-50 text-amber-500",
-    High: "bg-rose-50 text-rose-500",
+  const priorityClasses = {
+    High: "text-red-600 bg-red-50",
+    Medium: "text-amber-600 bg-amber-50",
+    Low: "text-emerald-600 bg-emerald-50",
   };
 
   const handleSave = () => {
     updateHabit(habit.id, {
-      ...habit,
-      name: editData.name.trim(),
-      goalValue: Number(editData.goalValue) || 1,
-      unit: editData.unit,
-      startDate: editData.startDate,
-      category: editData.category.trim() || "General",
-      motivation: editData.motivation.trim(),
+      name: editData.name,
       priority: editData.priority,
-    });
-    setEditing(false);
-  };
-
-  const handleCancel = () => {
-    setEditData({
-      name: habit.name,
-      goalValue: habit.goalValue,
-      unit: habit.unit || "Minutes",
-      startDate: habit.startDate || today,
-      category: habit.category || "General",
-      motivation: habit.motivation || "",
-      priority: habit.priority || "Medium",
+      category: editData.category,
     });
     setEditing(false);
   };
 
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_4px_14px_rgba(15,23,42,0.06)]">
+    <div
+      className={`p-4 bg-white rounded-lg border border-slate-200 transition-all ${
+        isDoneToday ? "opacity-75" : "shadow-sm"
+      }`}
+    >
       {editing ? (
         <div className="space-y-3">
+          <label className="text-xs font-semibold text-slate-500 uppercase">
+            Edit Habit
+          </label>
           <input
+            className="w-full px-3 py-2 rounded border border-slate-300 focus:border-indigo-500 outline-none text-sm"
             value={editData.name}
             onChange={(e) =>
               setEditData((prev) => ({ ...prev, name: e.target.value }))
             }
-            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-indigo-500"
-            placeholder="Habit name"
+            autoFocus
           />
-
-          <input
-            type="number"
-            min="1"
-            value={editData.goalValue}
-            onChange={(e) =>
-              setEditData((prev) => ({ ...prev, goalValue: e.target.value }))
-            }
-            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-indigo-500"
-            placeholder="Goal value"
-          />
-
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 gap-2">
             <select
-              value={editData.unit}
+              className="px-2 py-2 rounded border border-slate-200 text-sm bg-white"
+              value={editData.priority}
               onChange={(e) =>
-                setEditData((prev) => ({ ...prev, unit: e.target.value }))
+                setEditData((prev) => ({ ...prev, priority: e.target.value }))
               }
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-indigo-500"
             >
-              <option>Minutes</option>
-              <option>Hours</option>
-              <option>Pages</option>
-              <option>Glasses</option>
-              <option>Times</option>
+              <option value="High">High Priority</option>
+              <option value="Medium">Medium Priority</option>
+              <option value="Low">Low Priority</option>
             </select>
-
-            <input
-              type="date"
-              value={editData.startDate}
+            <select
+              className="px-2 py-2 rounded border border-slate-200 text-sm bg-white"
+              value={editData.category}
               onChange={(e) =>
-                setEditData((prev) => ({ ...prev, startDate: e.target.value }))
+                setEditData((prev) => ({ ...prev, category: e.target.value }))
               }
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-indigo-500"
-            />
-          </div>
-
-          <input
-            value={editData.category}
-            onChange={(e) =>
-              setEditData((prev) => ({ ...prev, category: e.target.value }))
-            }
-            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-indigo-500"
-            placeholder="Category"
-          />
-
-          <textarea
-            value={editData.motivation}
-            onChange={(e) =>
-              setEditData((prev) => ({ ...prev, motivation: e.target.value }))
-            }
-            rows={3}
-            className="w-full resize-none rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-indigo-500"
-            placeholder="Motivation"
-          />
-
-          <div className="flex gap-4 text-sm text-slate-700">
-            {["Low", "Medium", "High"].map((level) => (
-              <label key={level} className="flex items-center gap-2">
-                <input
-                  type="radio"
-                  name={`priority-${habit.id}`}
-                  checked={editData.priority === level}
-                  onChange={() =>
-                    setEditData((prev) => ({ ...prev, priority: level }))
-                  }
-                />
-                <span>{level}</span>
-              </label>
-            ))}
-          </div>
-
-          <div className="flex gap-2">
-            <button
-              type="button"
-              onClick={handleSave}
-              className="rounded-lg bg-indigo-600 px-3 py-2 text-sm font-semibold text-white"
             >
-              Save
+              <option value="Health">Health</option>
+              <option value="Focus">Focus</option>
+              <option value="Growth">Growth</option>
+              <option value="Mindset">Mindset</option>
+            </select>
+          </div>
+          <div className="flex gap-2 pt-2">
+            <button
+              onClick={handleSave}
+              className="flex-1 py-2 bg-indigo-600 text-white rounded font-medium text-sm hover:bg-indigo-700"
+            >
+              Save Changes
             </button>
             <button
-              type="button"
-              onClick={handleCancel}
-              className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-700"
+              onClick={() => setEditing(false)}
+              className="px-4 py-2 text-slate-600 rounded font-medium text-sm border border-slate-200"
             >
               Cancel
             </button>
           </div>
         </div>
       ) : (
-        <div className="space-y-5">
-          <div className="flex items-start justify-between gap-4">
-            <div className="space-y-3">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="rounded-md bg-indigo-50 px-2 py-1 text-[11px] font-semibold uppercase tracking-wide text-indigo-600">
-                  {habit.category || "General"}
+        <div className="space-y-4">
+          <div className="flex justify-between items-start">
+            <div className="flex-1">
+              <div className="flex gap-2 items-center mb-1">
+                <span className="text-[10px] font-bold uppercase text-indigo-600">
+                  {habit.category}
                 </span>
                 <span
-                  className={`rounded-md px-2 py-1 text-[11px] font-semibold uppercase tracking-wide ${
-                    priorityTone[habit.priority] || priorityTone.Medium
+                  className={`text-[10px] font-bold uppercase px-1.5 py-0.5 rounded ${
+                    priorityClasses[habit.priority] || priorityClasses.Medium
                   }`}
                 >
-                  {habit.priority || "Medium"}
+                  {habit.priority}
                 </span>
               </div>
-
-              <h3 className="text-[22px] font-semibold text-slate-800">
+              <h3
+                className={`text-lg font-bold ${
+                  isDoneToday ? "text-slate-400 line-through" : "text-slate-800"
+                }`}
+              >
                 {habit.name}
               </h3>
-
-              {habit.motivation && (
-                <p className="max-w-xl text-sm text-slate-500">{habit.motivation}</p>
-              )}
             </div>
 
-            <div className="min-w-[70px] text-right">
-              <p className="text-3xl font-semibold leading-none text-slate-900">
-                {streak}
-              </p>
-              <p className="mt-1 text-xs uppercase tracking-wide text-slate-400">
+            <div className="text-right ml-4">
+              <div className="flex items-center justify-end text-slate-700">
+                <span className="text-sm font-bold">
+                  {getStreak ? getStreak(habit.completedDates) : 0}
+                </span>
+                <span className="ml-1 text-orange-500 font-black text-xs">
+                  ^^
+                </span>
+              </div>
+              <p className="text-[10px] text-slate-400 font-semibold uppercase tracking-tight">
                 Streak
               </p>
             </div>
           </div>
 
-          <div className="border-t border-slate-200 pt-5">
-            <div className="flex items-end justify-between gap-4">
-              <div>
-                <p className="text-xs uppercase tracking-wide text-slate-400">
-                  Goal
-                </p>
-                <p className="mt-1 text-lg font-medium text-slate-800">
-                  {habit.goalValue} {String(habit.unit || "Minutes").toLowerCase()}
-                </p>
-              </div>
+          {habit.motivation && (
+            <p className="text-sm text-slate-500 border-l-2 border-slate-100 pl-3 py-0.5">
+              {habit.motivation}
+            </p>
+          )}
 
-              <div className="flex flex-wrap items-center gap-5 text-[15px]">
+          <div className="flex items-center justify-between pt-4 border-t border-slate-100">
+            <div className="text-xs">
+              <span className="text-slate-400 block font-medium uppercase">
+                Goal
+              </span>
+              <span className="font-semibold text-slate-700">
+                {habit.goalValue} {habit.unit}
+              </span>
+            </div>
+
+            <div className="flex items-center gap-3">
+              <div className="flex gap-1">
                 <button
-                  type="button"
                   onClick={() => setEditing(true)}
-                  className="font-medium text-slate-700 transition hover:text-slate-900"
+                  className="p-1.5 text-slate-600 hover:text-blue-900 transition-colors"
+                  title="Edit"
                 >
                   Edit
                 </button>
-
                 <button
-                  type="button"
                   onClick={() => deleteHabit(habit.id)}
-                  className="font-medium text-slate-700 transition hover:text-red-600"
+                  className="p-1.5 text-slate-700 hover:text-red-500 transition-colors"
+                  title="Delete"
                 >
                   Delete
                 </button>
-
-                <button
-                  type="button"
-                  onClick={() => toggleHabit(habit.id)}
-                  className={`rounded-lg px-5 py-3 text-sm font-semibold text-white transition ${
-                    isDoneToday
-                      ? "bg-emerald-600 hover:bg-emerald-700"
-                      : "bg-indigo-600 hover:bg-indigo-700"
-                  }`}
-                >
-                  {isDoneToday ? "Completed" : "Complete"}
-                </button>
               </div>
+
+              <button
+                onClick={() => toggleHabit(habit.id)}
+                className={`px-4 py-2 rounded text-sm font-semibold transition-colors ${
+                  isDoneToday
+                    ? "bg-slate-100 text-slate-500"
+                    : "bg-indigo-600 text-white hover:bg-indigo-700"
+                }`}
+              >
+                {isDoneToday ? "Completed" : "Complete"}
+              </button>
             </div>
-          </div>
-
-          <div className="hidden flex-wrap gap-2">
-            <button
-              type="button"
-              onClick={() => toggleHabit(habit.id)}
-              className={`rounded-lg px-3 py-2 text-sm font-semibold text-white ${
-                isDoneToday ? "bg-emerald-600" : "bg-slate-700"
-              }`}
-            >
-              {isDoneToday ? "Completed Today" : "Mark Complete"}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setEditing(true)}
-              className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-700"
-            >
-              Edit
-            </button>
-
-            <button
-              type="button"
-              onClick={() => deleteHabit(habit.id)}
-              className="rounded-lg border border-red-200 px-3 py-2 text-sm font-semibold text-red-600"
-            >
-              Delete
-            </button>
           </div>
         </div>
       )}
